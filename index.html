@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editor</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#0d0d0d;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    display:flex;
+}
+
+.sidebar{
+    width:50px;
+    height:100%;
+    background:#080808;
+    border-right:1px solid #181818;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    flex-shrink:0;
+}
+
+.logo{
+    width:100%;
+    margin-top:12px;
+    font-size:15px;
+    color:#d0d0d0;
+    cursor:pointer;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    transition:all .35s cubic-bezier(.22,1,.36,1);
+}
+
+.logo:hover{
+    color:white;
+    transform:translateY(-2px) scale(1.08);
+}
+
+.cloud{
+    margin-top:24px;
+    font-size:15px;
+    cursor:pointer;
+    transition:all .35s cubic-bezier(.22,1,.36,1);
+}
+
+.cloud:hover{
+    transform:translateY(-2px) scale(1.08);
+}
+
+.main{
+    flex:1;
+    position:relative;
+    overflow:hidden;
+}
+
+.page{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    visibility:hidden;
+    transition:
+        opacity .45s cubic-bezier(.22,1,.36,1),
+        visibility .45s;
+}
+
+.page.active{
+    opacity:1;
+    visibility:visible;
+}
+
+#tabsBar{
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:38px;
+    background:#090909;
+    border-bottom:1px solid #181818;
+    display:flex;
+    align-items:center;
+    padding:0 8px;
+    gap:8px;
+    z-index:10;
+}
+
+#tabsContainer{
+    flex:1;
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    scrollbar-width:none;
+}
+
+#tabsContainer::-webkit-scrollbar{
+    display:none;
+}
+
+.tab{
+    height:28px;
+    min-width:120px;
+    background:#121212;
+    border-radius:7px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 10px;
+    color:#d0d0d0;
+    font-size:12px;
+    cursor:pointer;
+    user-select:none;
+    transition:all .25s cubic-bezier(.22,1,.36,1);
+}
+
+.tab:hover{
+    transform:translateY(-1px);
+}
+
+.tab.active{
+    background:#1a1a1a;
+    color:white;
+}
+
+.tab-close{
+    margin-left:8px;
+    opacity:.6;
+    transition:.2s;
+}
+
+.tab-close:hover{
+    opacity:1;
+}
+
+#addTabBtn{
+    width:28px;
+    height:28px;
+    border-radius:7px;
+    background:#121212;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    color:white;
+    transition:all .25s cubic-bezier(.22,1,.36,1);
+}
+
+#addTabBtn:hover{
+    background:#1a1a1a;
+    transform:translateY(-1px);
+}
+
+#editor{
+    width:100%;
+    height:calc(100% - 38px);
+    margin-top:38px;
+}
+
+.browser{
+    width:100%;
+    height:100%;
+}
+
+iframe{
+    width:100%;
+    height:100%;
+    border:none;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+
+    <div class="logo" onclick="showEditor()">
+        &gt;/&lt;
+    </div>
+
+    <div class="cloud" onclick="showBrowser()">
+        ☁️
+    </div>
+
+</div>
+
+<div class="main">
+
+    <div id="editorPage" class="page active">
+
+        <div id="tabsBar">
+            <div id="tabsContainer"></div>
+            <div id="addTabBtn">+</div>
+        </div>
+
+        <div id="editor"></div>
+
+    </div>
+
+    <div id="browserPage" class="page">
+
+        <div class="browser">
+            <iframe src="https://scriptblox.com/"></iframe>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+
+<script>
+function showBrowser(){
+    document.getElementById("editorPage").classList.remove("active");
+    document.getElementById("browserPage").classList.add("active");
+}
+
+function showEditor(){
+    document.getElementById("browserPage").classList.remove("active");
+    document.getElementById("editorPage").classList.add("active");
+}
+
+require.config({
+    paths:{
+        vs:"https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs"
+    }
+});
+
+require(["vs/editor/editor.main"],function(){
+
+    monaco.editor.defineTheme("executorDark",{
+        base:"vs-dark",
+        inherit:true,
+        rules:[],
+        colors:{
+            "editor.background":"#0D0D0D",
+            "editor.lineHighlightBackground":"#00000000",
+            "editor.selectionBackground":"#1f1f1f",
+            "editorCursor.foreground":"#FFFFFF",
+            "editorIndentGuide.background":"#1a1a1a",
+            "editorIndentGuide.activeBackground":"#2d2d2d"
+        }
+    });
+
+    const editor = monaco.editor.create(
+        document.getElementById("editor"),
+        {
+            value:'print("working 2026")',
+            language:"python",
+            theme:"executorDark",
+            automaticLayout:true,
+            fontFamily:"JetBrains Mono, Consolas, monospace",
+            fontSize:14,
+            fontLigatures:true,
+            smoothScrolling:true,
+            cursorBlinking:"smooth",
+            cursorSmoothCaretAnimation:"on",
+            renderLineHighlight:"none",
+            minimap:{
+                enabled:true,
+                showSlider:"mouseover"
+            },
+            scrollbar:{
+                verticalScrollbarSize:8,
+                horizontalScrollbarSize:8
+            }
+        }
+    );
+
+    const tabsContainer = document.getElementById("tabsContainer");
+    const addTabBtn = document.getElementById("addTabBtn");
+
+    let nextId = 1;
+    let activeTab = 1;
+
+    const tabs = {
+        1:{
+            title:"Welcome",
+            content:'print("working 2026")'
+        }
+    };
+
+    function renderTabs(){
+
+        tabsContainer.innerHTML = "";
+
+        Object.keys(tabs).forEach(id=>{
+
+            const tab = document.createElement("div");
+            tab.className =
+                "tab" + (Number(id) === activeTab ? " active" : "");
+
+            tab.innerHTML = `
+                <span>${tabs[id].title}</span>
+                <span class="tab-close">×</span>
+            `;
+
+            tab.onclick = () => {
+
+                tabs[activeTab].content = editor.getValue();
+
+                activeTab = Number(id);
+
+                editor.setValue(tabs[id].content);
+
+                renderTabs();
+            };
+
+            tab.querySelector(".tab-close").onclick = (e)=>{
+
+                e.stopPropagation();
+
+                if(Object.keys(tabs).length === 1){
+                    return;
+                }
+
+                delete tabs[id];
+
+                if(activeTab == id){
+
+                    activeTab =
+                        Number(Object.keys(tabs)[0]);
+
+                    editor.setValue(
+                        tabs[activeTab].content
+                    );
+                }
+
+                renderTabs();
+            };
+
+            tabsContainer.appendChild(tab);
+        });
+    }
+
+    addTabBtn.onclick = ()=>{
+
+        tabs[activeTab].content = editor.getValue();
+
+        nextId++;
+
+        tabs[nextId] = {
+            title:"Untitled Tab",
+            content:""
+        };
+
+        activeTab = nextId;
+
+        editor.setValue("");
+
+        renderTabs();
+    };
+
+    editor.onDidChangeModelContent(()=>{
+
+        if(tabs[activeTab]){
+
+            tabs[activeTab].content =
+                editor.getValue();
+        }
+    });
+
+    renderTabs();
+});
+</script>
+
+</body>
+</html>
